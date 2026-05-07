@@ -1,0 +1,45 @@
+module DTypeFF (
+    input  wire CLK,
+    input  wire rst_n,
+    input  wire D,
+    output wire Q,
+    output wire Q_bar
+);
+
+    wire D_rst;
+    wire D_bar;
+    wire clk_bar;
+
+    // rst_n=0 时强制 D 为 0
+    and  (D_rst, D, rst_n);
+
+    // D 取反
+    not  (D_bar,   D_rst);
+
+    // CLK 取反（给 Master 用）
+    not  (clk_bar, CLK);
+
+    //=======================
+    // Master Latch (E = clk_bar)
+    //=======================
+    wire m_nand1, m_nand2;
+
+    nand (m_nand1, D_rst, clk_bar);   // S
+    nand (m_nand2, D_bar, clk_bar);   // R
+
+    wire m_Q, m_Qbar;
+    nand (m_Q,   m_nand1, m_Qbar);    // 交叉耦合
+    nand (m_Qbar, m_nand2, m_Q);
+
+    //=======================
+    // Slave Latch (E = CLK)
+    //=======================
+    wire s_nand1, s_nand2;
+
+    nand (s_nand1, m_Q,   CLK);       // S
+    nand (s_nand2, m_Qbar, CLK);      // R
+
+    nand (Q,     s_nand1, Q_bar);     // 交叉耦合
+    nand (Q_bar, s_nand2, Q);
+
+endmodule

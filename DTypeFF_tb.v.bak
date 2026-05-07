@@ -1,0 +1,35 @@
+`timescale 1 ns / 100 ps
+
+module DTypeFF_tb;
+
+    reg CLK;
+	 reg rst_n;
+    reg D;
+	 wire Q;
+    wire Q_bar;
+
+    always begin
+        #10;
+        clk <= ~clk;
+    end
+
+    initial begin
+        clk <= 1'b0;
+        D <= 1'b0;
+        #20
+        D <= 1'b1;
+        #20
+        D <= 1'b0;
+        #20
+        $stop;
+    end
+
+    DTypeFF dut (
+        CLK,
+        D,
+        Q,
+		  rst_n,
+		  Q_bar
+    );
+
+endmodule
